@@ -1,0 +1,13 @@
+.nsh/
+target/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+*.wav
+*.m4a
+*.secret
+*.key
+*.p12
+*.app/

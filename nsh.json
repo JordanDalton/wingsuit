@@ -1,0 +1,39 @@
+{
+  "name": "Wingsuit",
+  "id": "com.jordandalton.wingsuit",
+  "version": "1.0.0",
+  "build": 1,
+  "macos": {
+    "activationPolicy": "accessory"
+  },
+  "capabilities": {
+    "application": true,
+    "windows": {
+      "kinds": [
+        "panel"
+      ],
+      "levels": [
+        "floating"
+      ],
+      "max": 1
+    },
+    "process": {
+      "execute": [
+        "/usr/bin/open",
+        "agent-desktop",
+        "wingsuit-voice",
+        "wingsuit-core",
+        "asset:/@wingsuit/wingsuit-core",
+        "asset:/@wingsuit/agent-desktop"
+      ],
+      "env": [
+        "WINGSUIT_MODEL",
+        "WINGSUIT_TRANSCRIPTION_URL",
+        "WINGSUIT_VOICE_DIR",
+        "WINGSUIT_THINK_PROVIDER",
+        "WINGSUIT_THINK_MODEL",
+        "WINGSUIT_DEV"
+      ]
+    }
+  }
+}

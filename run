@@ -1,0 +1,83 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+
+mkdir -p target
+helper="$PWD/target/wingsuit-core"
+if [ ! -x "$helper" ] || [ run -nt "$helper" ] || [ voice/main.swift -nt "$helper" ] || [ voice/Agent.swift -nt "$helper" ] || [ voice/Info.plist -nt "$helper" ]; then
+  swiftc -target "$(uname -m)-apple-macosx14.0" -module-cache-path target/ModuleCache voice/main.swift voice/Agent.swift -o "$helper" \
+    -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker voice/Info.plist
+fi
+
+case "${1:-}" in
+  --configure|--configure-agent|--models) exec "$helper" "$1" ;;
+  ""|--dev|--package) ;;
+  *) echo "Usage: ./run [--configure|--configure-agent|--models|--dev|--package]" >&2; exit 2 ;;
+esac
+desktop_bin=$(command -v agent-desktop) || { echo "Install agent-desktop first" >&2; exit 1; }
+runtime="$HOME/.nsh/runtime/macos/nsh-macos-app"
+if [ "${1:-}" = "--package" ]; then
+  package="target/Wingsuit.app"
+  plist="$package/Contents/Info.plist"
+  if [ -x "$runtime" ]; then
+    # Use the matching local runtime without recompiling Native Shell.
+    nsh build . --release
+    resources="$package/Contents/Resources/nsh"
+    mkdir -p "$package/Contents/MacOS" "$resources"
+    cp "$runtime" "$package/Contents/MacOS/Wingsuit.new"
+    mv -f "$package/Contents/MacOS/Wingsuit.new" "$package/Contents/MacOS/Wingsuit"
+    cp .nsh/out/bundle.nshc .nsh/out/capabilities.json "$resources/"
+    plutil -create xml1 "$plist"
+    plutil -insert CFBundleExecutable -string Wingsuit "$plist"
+    plutil -insert CFBundleName -string Wingsuit "$plist"
+    plutil -insert CFBundlePackageType -string APPL "$plist"
+    plutil -insert CFBundleIdentifier -string "$(plutil -extract id raw nsh.json)" "$plist"
+    plutil -insert CFBundleShortVersionString -string "$(plutil -extract version raw nsh.json)" "$plist"
+    plutil -insert CFBundleVersion -string "$(plutil -extract build raw nsh.json)" "$plist"
+    plutil -insert LSMinimumSystemVersion -string 14.0 "$plist"
+    plutil -insert LSUIElement -bool YES "$plist"
+    plutil -insert NSHighResolutionCapable -bool YES "$plist"
+    cp .nsh/out/app.json "$resources/app.json"
+    plutil -replace name -string Wingsuit "$resources/app.json"
+    plutil -replace activationPolicy -string accessory "$resources/app.json"
+    plutil -convert json "$resources/app.json"
+  else
+    nsh package . --target macos --out target
+  fi
+  resources="$package/Contents/Resources/nsh"
+  tools="$resources/assets/@wingsuit"
+  desktop_dir=$(dirname "$(node -p "require('fs').realpathSync(process.argv[1])" "$desktop_bin")")
+  mkdir -p "$tools"
+  for file in "$helper" "$desktop_dir/agent-desktop" "$desktop_dir/agent-desktop-macos-helper"; do
+    name=$(basename "$file")
+    cp "$file" "$tools/$name.new"
+    mv -f "$tools/$name.new" "$tools/$name"
+  done
+  cp "$HOME/.nsh/LICENSE-APACHE" "$resources/LICENSE-APACHE"
+  printf '%s\n' 'Native Shell (Longbridge) https://nsh.dev/' 'Agent Desktop (Vercel Labs) https://github.com/vercel-labs/agent-desktop' 'Both under Apache License 2.0. See LICENSE-APACHE.' > "$resources/THIRD-PARTY.txt"
+  plutil -replace NSMicrophoneUsageDescription -string "Stream speech to your selected provider while you are listening." "$plist"
+  codesign --force --sign - "$package"
+  codesign --verify --deep --strict "$package"
+  zip="target/Wingsuit-macos-$(uname -m).zip"
+  ditto -c -k --sequesterRsrc --keepParent "$package" "$zip"
+  echo "Built $package and $zip"
+  exit 0
+fi
+
+if [ -n "${WINGSUIT_VOICE_DIR:-}" ]; then
+  if [ ! -x "$WINGSUIT_VOICE_DIR/wingsuit-voice" ]; then
+    echo "Expected an executable wingsuit-voice in WINGSUIT_VOICE_DIR" >&2
+    exit 1
+  fi
+  # Resolve the adapter independently of Agent Desktop and the Keychain helper.
+  mkdir -p target/adapter
+  ln -sfn "$(cd "$WINGSUIT_VOICE_DIR" && pwd)/wingsuit-voice" target/adapter/wingsuit-voice
+fi
+export WINGSUIT_DEV=1
+export PATH="$PWD/target/adapter:$PWD/target:$PATH"
+if [ -x "$runtime" ] && [ "${1:-}" != "--dev" ]; then
+  nsh build .
+  export NSH_APP_DIR="$PWD/.nsh/out"
+  exec "$runtime"
+fi
+exec nsh run .
