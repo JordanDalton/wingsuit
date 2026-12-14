@@ -1,6 +1,6 @@
 # Wingsuit
 
-Control Mac apps by voice or text from a single floating bar. Click the microphone once and speak naturally. Pause to let Wingsuit act, then give another instruction.
+Wingsuit is an unofficial OpenAI SkyDive clone for macOS. Control apps by voice or text from a single floating bar. Click the microphone once, speak naturally, and pause to let Wingsuit act. The mic stays on for your next instruction.
 
 > “Bring up Chrome.”
 >
