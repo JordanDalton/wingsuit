@@ -1,12 +1,20 @@
-# Wingsuit
+![Wingsuit — An open-source alternative to Skydive](docs/assets/wingsuit.png)
 
-Wingsuit is an unofficial OpenAI SkyDive clone for macOS. Control apps by voice or text from a single floating bar. Click the microphone once, speak naturally, and pause to let Wingsuit act. The mic stays on for your next instruction.
+**Wingsuit is an unofficial OpenAI SkyDive clone for macOS.** Control apps by voice or text from a single floating bar. Click the microphone once, speak naturally, and pause to let Wingsuit act. The mic stays on for your next instruction.
 
-> “Bring up Chrome.”
->
-> “Choose Jordan.”
->
-> “Go to example dot com.”
+<p align="center">
+  <a href="#start-from-source">Get started</a> ·
+  <a href="#use-the-bar">Try a command</a> ·
+  <a href="#change-the-model">Choose a model</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/JordanDalton/wingsuit/raw/main/docs/assets/wingsuit-demo.mp4">
+    <img src="docs/assets/demo.gif" width="672" alt="Animated demo of Wingsuit opening Calculator, clicking seven, then following “Now click eight” to display 78.">
+  </a>
+  <br>
+  <a href="https://github.com/JordanDalton/wingsuit/raw/main/docs/assets/wingsuit-demo.mp4"><strong>Full demo with sound</strong></a> · 18 seconds · 1080p MP4
+</p>
 
 Wingsuit uses [Native Shell](https://nsh.dev/) for the panel, [Deepgram Voice Agent](https://developers.deepgram.com/reference/voice-agent/voice-agent) for conversation and tool selection, and [Agent Desktop](https://github.com/vercel-labs/agent-desktop) for macOS controls. This is an early macOS build. Stay present while it operates your apps.
 
@@ -55,6 +63,8 @@ Try requests like these in any app that exposes the necessary macOS controls.
 The agent can list windows, inspect controls and menus, operate a control, scroll, send shortcuts, and check the result. It uses the current window or an app you name. Some apps expose little accessibility information. Try the app's menu or a keyboard shortcut. Custom canvases, games, secure fields and other inaccessible targets may require manual input.
 
 ### Multiple cursors
+
+<img src="docs/assets/gliding.png" align="right" width="128" alt="Wingsuit’s flying squirrel mascot">
 
 Start with one task and Wingsuit defaults to cursor 1. You don't need to say a number. To keep two tasks separate, try “On cursor one, show Downloads in Finder. On cursor two, open a new tab in Safari.”
 
